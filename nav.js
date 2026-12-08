@@ -122,5 +122,12 @@ const NAV_LINKS = [
         });
       });
     });
+
+    // Ensure drafting plates, canvas & Ctrl+K palette load on every page
+    if (!document.querySelector('script[src="diagrams.js"]')) {
+      const s = document.createElement('script');
+      s.src = 'diagrams.js';
+      document.body.appendChild(s);
+    }
   });
 })();

@@ -14,4 +14,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   }
 
+  if (!document.querySelector('script[src="diagrams.js"]')) {
+    var s = document.createElement('script');
+    s.src = 'diagrams.js';
+    document.body.appendChild(s);
+  }
+
 });
