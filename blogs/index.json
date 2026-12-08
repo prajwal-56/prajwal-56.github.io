@@ -10,5 +10,12 @@
     "title" : "Built a linux distro (almost)",
     "date" : "15th Sept 2026",
     "description" : "My thoughts dump - I helped an organization build Linux Distro (Accessible Coconut 26.04). well.. almost."
+  },
+  {
+    "slug" : "letmein",
+    "title" : "How I accidentally wrote my first exploit",
+    "date" : "8th December 2026",
+    "description" : "I accidentally found a workaround (exploit) for bypassing wifi's captive portal."
   }
+
 ]
