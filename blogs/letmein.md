@@ -1,5 +1,11 @@
  <h1 style="color:#0081d1;"> letmein.py </h1>
 
+> [!warning] DISCALIMER
+> This blog explores how I kinda hacked my way into a wifi network. 
+> This is not an official write-up and therefore I've deliberately avoided disclosing the actual parameters, and how I did managed to get it to work.
+> Although I'm aware that I'm sharing information that you with a bit of researching can led into DIY-ing yourself.
+> I'm won't be responsible if you're misused this and get into trouble
+
 
 ## The Context
 My college has a public wifi - which also has a [captive portal](https://en.wikipedia.org/wiki/Captive_portal). 

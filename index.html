@@ -63,10 +63,6 @@
       <g class="plate-layer plate-layer-0 is-active">
         <circle cx="320" cy="300" r="160" fill="url(#plateGlow)" opacity="0.55"/>
         <g id="spiral-zoom-group"></g>
-        <g id="spiral-nib" opacity="0.9">
-          <circle id="spiral-nib-dot" cx="320" cy="300" r="2.5" fill="currentColor"/>
-          <circle id="spiral-nib-ring" cx="320" cy="300" r="8" stroke="currentColor" stroke-width="0.65" opacity="0.5"/>
-        </g>
         <g opacity="0.55">
           <line x1="306" y1="300" x2="334" y2="300" stroke="currentColor" stroke-width="0.75"/>
           <line x1="320" y1="286" x2="320" y2="314" stroke="currentColor" stroke-width="0.75"/>
@@ -74,14 +70,20 @@
         </g>
       </g>
 
-      <!-- PLATE 02: Mechanical Escapement -->
-      <g class="plate-layer plate-layer-1"><g id="gear-group" opacity="0.68"></g></g>
+      <!-- PLATE 02: Mechanical Gear & Epicycloid -->
+      <g class="plate-layer plate-layer-1"><g id="gear-group"></g></g>
 
       <!-- PLATE 03: Galois Field GF(2^4) -->
-      <g class="plate-layer plate-layer-2"><g id="galois-group" opacity="0.74"></g></g>
+      <g class="plate-layer plate-layer-2"><g id="galois-group"></g></g>
 
-      <!-- PLATE 04: Polar Orbital -->
-      <g class="plate-layer plate-layer-3"><g id="orbital-group" opacity="0.68"></g></g>
+      <!-- PLATE 04: Harmonic Lissajous / Orbital -->
+      <g class="plate-layer plate-layer-3"><g id="orbital-group"></g></g>
+
+      <!-- Shared Live Drafting Nib -->
+      <g id="plate-nib" opacity="0">
+        <circle id="plate-nib-dot" cx="320" cy="300" r="2.5" fill="currentColor"/>
+        <circle id="plate-nib-ring" cx="320" cy="300" r="8" stroke="currentColor" stroke-width="0.65" opacity="0.5"/>
+      </g>
 
       <!-- Live Cursor Tracking Vector -->
       <g id="plate-cursor-vector" opacity="0.42">
@@ -100,7 +102,7 @@
         <div class="hero-meta">
           <span class="hero-tag">@prawmathean</span>
           <span class="hero-sep">/</span>
-          <span id="scramble-target" class="hero-role" data-scramble-phrases="Programmer|Science Enthusiast|CS Undergrad|First-Principles Builder|Skeptic|Cinephile">Programmer</span>
+          <span id="scramble-target" class="hero-role" data-scramble-phrases="Developer|Programmer||Vibe Coder|Science Enthusiast|CS Undergrad|First-Principles Learner|Linux System Engineer|FOSS Enthusiast|Skeptic|Cinephile">Programmer</span>
         </div>
 
         <h1 class="hero-title">
@@ -109,26 +111,28 @@
         </h1>
 
         <p class="hero-catchphrase">
-          Abstractions make me uncomfortable. I build to see what's under the hood.
+          your friendly neighbourhood IT guy
         </p>
       </header>
 
       <section class="bio">
         <p class="fade-in" style="--delay: 0.2s">
-          I like doing a lot of things. A few of which include:
-          <span class="highlight">Coding, building useless (but usable) things, watching Movies and messing around with my computer.</span>
+          Hey, I'm Prajwal <i>(aka P aka Prawmathean)</i>. 
+          A self-taught and a hobbyist Programmer who love tinkering, messing around stuffs and learning new things. I'm a first principle learner, science enthusiast, engineer.<br>
+          I spent most of my days infront of my computer - doing random things. I each myself alot of things.
+          <span class="highlight">I love Computers, coding and watching movies. </span>
         </p>
 
         <p class="fade-in" style="--delay: 0.3s">
           I like learning things from <span class="highlight">first principles</span>.
           I'd rather face the Aporia, push through it to understand what's under the hood and see where the rabbit hole takes me than have a surface-level knowledge of what a <a href="https://en.wikipedia.org/wiki/Finite_field">Galois Field</a> is.
-          I feel alive when my code comes to life and does things—always craving that <em>"AHA"</em> moment after spending hours or days figuring something out.
+          I feel alive when my code comes to life and does things - always craving that <em>"AHA"</em> moment after spending hours or days figuring something out and fixing that one stupid bug.
         </p>
 
         <!-- A knock-off version of what Richard Feynman Said -->
         <blockquote class="bio-quote tech-frame fade-in" style="--delay: 0.4s">
           Just like a Runner gets a kick out of running, I get a kick out of thinking, building, tinkering and challenging myself.
-          <br><span class="bio-quote-author">— Prajwal</span>
+          <br><span class="bio-quote-author">— Prajwal Praveen</span>
         </blockquote>
 
         <p class="fade-in bio-closing" style="--delay: 0.5s">
@@ -137,7 +141,27 @@
         </p>
       </section>
 
-      <section class="artifacts-section fade-in" style="--delay: 0.58s">
+      <section class="world-message fade-in" style="--delay: 0.55s">
+        <hr class="section-rule">
+        <p class="world-kicker"># my message to the world</p>
+        <h2>Hello World,</h2>
+        <p class="world-lines">
+          - Be curious. Question Everything. <br>
+          - Think for yourself. You Don't really have to live in other's paranoia. <br>
+          - Learn to code - it's kinda cool. <br>
+          - Don't search for your purpose in life. Because there isn't one. Make one for yourself<br>
+          - When you know nothing matters, <span class="nb-hl">The Universe Is Yours.</span>
+        </p>
+
+        <div class="mt-lg">
+          <span class="tag">#ThinkForYourself</span>
+          <span class="tag">#don't be dogmatic</span>
+          <span class="tag">#BeAuthentic</span>
+          <span class="tag">#Don't try to fit in - It's a trap</span>
+        </div>
+      </section>
+
+      <!-- <section class="artifacts-section fade-in" style="--delay: 0.58s">
         <div class="section-header">
           <span class="section-index">Selected Work</span>
           <a href="projects.html" class="section-more">view all →</a>
@@ -169,7 +193,7 @@
             <span class="artifact-arrow">↗</span>
           </a>
         </div>
-      </section>
+      </section> -->
     </main>
 
     <footer class="fade-in" style="--delay: 0.65s"></footer>

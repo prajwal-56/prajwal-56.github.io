@@ -1,6 +1,6 @@
 /**
- * diagrams.js — Site-wide drafting-table canvas, full-page growing Golden Ratio
- * spiral loop, procedural math/mechanical SVG plates, edge telemetry, and Ctrl+K palette.
+ * diagrams.js — Site-wide drafting-table canvas, progressive looping math/mechanical
+ * SVG plates across all modes, edge telemetry, and Ctrl+K command palette.
  */
 (function () {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -53,7 +53,7 @@
   vernier.appendChild(vernierTrack);
   document.body.appendChild(vernier);
 
-  // Corner registration HUDs (Bottom-left uptime, Top-right coordinates, Bottom-right ⌘K)
+  // Corner registration HUDs
   const hudBottomLeft = document.createElement('div');
   hudBottomLeft.className = 'corner-hud corner-bl';
   hudBottomLeft.setAttribute('aria-hidden', 'true');
@@ -221,7 +221,7 @@
     });
 
     document.addEventListener('mouseover', (e) => {
-      if (e.target.closest('a, button, .hero-plate-wrap')) {
+      if (e.target.closest('a, button, .hero-plate-wrap, .tag')) {
         cursorRing.classList.add('cursor-hover');
       } else {
         cursorRing.classList.remove('cursor-hover');
@@ -240,9 +240,9 @@
   // --- 3. Auto-Inject Right-Clinging Mathematical & Mechanical Plate Across All Pages ---
   const PLATE_LABELS = [
     'PLATE 01 · SPIRAL',
-    'PLATE 02 · ESCAPEMENT',
+    'PLATE 02 · EPICYCLOID',
     'PLATE 03 · GF(2⁴)',
-    'PLATE 04 · ORBITAL',
+    'PLATE 04 · HARMONIC',
   ];
 
   let plateWrap = document.querySelector('.hero-plate-wrap');
@@ -275,19 +275,19 @@
         <g class="plate-layer plate-layer-0">
           <circle cx="320" cy="300" r="160" fill="url(#plateGlow)" opacity="0.55"/>
           <g id="spiral-zoom-group"></g>
-          <g id="spiral-nib" opacity="0.9">
-            <circle id="spiral-nib-dot" cx="320" cy="300" r="2.5" fill="currentColor"/>
-            <circle id="spiral-nib-ring" cx="320" cy="300" r="8" stroke="currentColor" stroke-width="0.65" opacity="0.5"/>
-          </g>
           <g opacity="0.55">
             <line x1="306" y1="300" x2="334" y2="300" stroke="currentColor" stroke-width="0.75"/>
             <line x1="320" y1="286" x2="320" y2="314" stroke="currentColor" stroke-width="0.75"/>
             <circle cx="320" cy="300" r="2.2" fill="currentColor"/>
           </g>
         </g>
-        <g class="plate-layer plate-layer-1"><g id="gear-group" opacity="0.68"></g></g>
-        <g class="plate-layer plate-layer-2"><g id="galois-group" opacity="0.74"></g></g>
-        <g class="plate-layer plate-layer-3"><g id="orbital-group" opacity="0.68"></g></g>
+        <g class="plate-layer plate-layer-1"><g id="gear-group"></g></g>
+        <g class="plate-layer plate-layer-2"><g id="galois-group"></g></g>
+        <g class="plate-layer plate-layer-3"><g id="orbital-group"></g></g>
+        <g id="plate-nib" opacity="0">
+          <circle id="plate-nib-dot" cx="320" cy="300" r="2.5" fill="currentColor"/>
+          <circle id="plate-nib-ring" cx="320" cy="300" r="8" stroke="currentColor" stroke-width="0.65" opacity="0.5"/>
+        </g>
         <g id="plate-cursor-vector" opacity="0.42">
           <line id="vector-line" x1="320" y1="300" x2="320" y2="300" stroke="currentColor" stroke-width="0.65" stroke-dasharray="2 3"/>
           <circle id="vector-tip" cx="320" cy="300" r="2.2" stroke="currentColor" stroke-width="0.8" fill="none"/>
@@ -300,88 +300,76 @@
 
   const plateSvg = document.getElementById('hero-plate');
 
-  // --- 3a. Full-Page Growing Golden Ratio Spiral & Progressive Construction Squares ---
+  // --- 3a. Progressive Full-Page Plate Builders ---
+  // Each plate registers a controller with { container, primaryPath, totalLen, auxEls, drawDur, mapProgress, onReset }
+  const plates = [];
   const PHI = (1 + Math.sqrt(5)) / 2;
   const SPIRAL_A = -(PHI * PHI) / (PHI * PHI + 1);
   const SPIRAL_B = PHI * SPIRAL_A;
-  const MIN_K = -7;
-  const MAX_K = 9;
-  const K_COUNT = MAX_K - MIN_K + 1; // 17 quarter-turns growing from 0.68px to ~1520px
-
-  let spiralPathEl = null;
-  let spiralTotalLen = 0;
-  const spiralBoxes = [];
 
   function rotatePoint(x, y, k, scale, ox, oy) {
     const rad = (k * Math.PI) / 2;
     const cos = Math.cos(rad);
     const sin = Math.sin(rad);
-    return [
-      ox + (x * cos - y * sin) * scale,
-      oy + (x * sin + y * cos) * scale,
-    ];
+    return [ox + (x * cos - y * sin) * scale, oy + (x * sin + y * cos) * scale];
   }
 
-  function buildInfiniteSpiralPlate() {
+  // PLATE 01: Full-Page Conformal Golden Ratio Spiral
+  function buildSpiralPlate() {
     const g = document.getElementById('spiral-zoom-group');
-    if (!g || g.childElementCount > 0) return;
+    if (!g) return;
+    g.innerHTML = '';
 
-    const L0 = 20;
-    const ox = 320;
-    const oy = 300;
+    const MIN_K = -7, MAX_K = 9, K_COUNT = MAX_K - MIN_K + 1;
+    const L0 = 20, ox = 320, oy = 300;
+    const boxes = [];
     let d = '';
 
     for (let k = MIN_K; k <= MAX_K; k++) {
       const s = L0 * Math.pow(PHI, k);
-      const deg = k * 90;
-
-      // Construction square that reveals as the spiral passes through turn k
       const cell = svgEl('g', {
-        transform: `translate(${ox}, ${oy}) rotate(${deg}) scale(${s.toFixed(6)})`,
+        transform: `translate(${ox}, ${oy}) rotate(${k * 90}) scale(${s.toFixed(6)})`,
         opacity: '0',
       });
       cell.appendChild(svgEl('rect', {
-        x: SPIRAL_A.toFixed(5),
-        y: SPIRAL_B.toFixed(5),
-        width: '1',
-        height: '1',
-        stroke: 'currentColor',
-        'stroke-width': '0.55',
-        'vector-effect': 'non-scaling-stroke',
-        opacity: '0.26',
+        x: SPIRAL_A.toFixed(5), y: SPIRAL_B.toFixed(5), width: '1', height: '1',
+        stroke: 'currentColor', 'stroke-width': '0.55', 'vector-effect': 'non-scaling-stroke', opacity: '0.26',
       }));
       g.appendChild(cell);
-      spiralBoxes.push(cell);
+      boxes.push(cell);
 
-      // Continuous global path from k = MIN_K outward to k = MAX_K
       const pStart = rotatePoint(SPIRAL_A, SPIRAL_B + 1, k, s, ox, oy);
       const pEnd = rotatePoint(SPIRAL_A + 1, SPIRAL_B, k, s, ox, oy);
-      if (k === MIN_K) {
-        d += `M ${pStart[0].toFixed(2)} ${pStart[1].toFixed(2)} `;
-      }
+      if (k === MIN_K) d += `M ${pStart[0].toFixed(2)} ${pStart[1].toFixed(2)} `;
       d += `A ${s.toFixed(2)} ${s.toFixed(2)} 0 0 1 ${pEnd[0].toFixed(2)} ${pEnd[1].toFixed(2)} `;
     }
 
-    spiralPathEl = svgEl('path', {
-      id: 'growing-spiral-path',
-      d,
-      stroke: 'currentColor',
-      'stroke-width': '1.2',
-      'stroke-linecap': 'round',
-      opacity: '0.82',
-    });
-    g.appendChild(spiralPathEl);
+    const path = svgEl('path', { d, stroke: 'currentColor', 'stroke-width': '1.2', 'stroke-linecap': 'round', opacity: '0.84' });
+    g.appendChild(path);
+    const totalLen = path.getTotalLength();
+    path.style.strokeDasharray = `${totalLen}`;
+    path.style.strokeDashoffset = `${totalLen}`;
 
-    spiralTotalLen = spiralPathEl.getTotalLength();
-    spiralPathEl.style.strokeDasharray = `${spiralTotalLen}`;
-    spiralPathEl.style.strokeDashoffset = `${spiralTotalLen}`;
+    const expDenom = Math.pow(PHI, K_COUNT) - 1;
+    plates[0] = {
+      container: g,
+      primaryPath: path,
+      totalLen,
+      auxEls: boxes,
+      drawDur: 13.5,
+      mapProgress: (t) => (Math.pow(PHI, K_COUNT * t) - 1) / expDenom,
+    };
   }
 
+  // PLATE 02: Full-Page Expanding Epicycloid & Mechanical Gear
   function buildGearPlate() {
     const g = document.getElementById('gear-group');
-    if (!g || g.childElementCount > 0) return;
-    const cx = 320, cy = 300, teeth = 24, rOuter = 174, rInner = 154;
-    let d = '';
+    if (!g) return;
+    g.innerHTML = '';
+
+    const cx = 320, cy = 300, aux = [];
+    const teeth = 24, rOuter = 176, rInner = 156;
+    let gd = '';
     for (let i = 0; i < teeth; i++) {
       const a0 = (i / teeth) * Math.PI * 2;
       const a1 = ((i + 0.22) / teeth) * Math.PI * 2;
@@ -391,80 +379,160 @@
       const p1 = [cx + Math.cos(a1) * rOuter, cy + Math.sin(a1) * rOuter];
       const p2 = [cx + Math.cos(a2) * rOuter, cy + Math.sin(a2) * rOuter];
       const p3 = [cx + Math.cos(a3) * rInner, cy + Math.sin(a3) * rInner];
-      d += (i === 0 ? 'M ' : 'L ') + `${p0[0].toFixed(1)} ${p0[1].toFixed(1)} `;
-      d += `L ${p1[0].toFixed(1)} ${p1[1].toFixed(1)} L ${p2[0].toFixed(1)} ${p2[1].toFixed(1)} L ${p3[0].toFixed(1)} ${p3[1].toFixed(1)} `;
+      gd += (i === 0 ? 'M ' : 'L ') + `${p0[0].toFixed(1)} ${p0[1].toFixed(1)} `;
+      gd += `L ${p1[0].toFixed(1)} ${p1[1].toFixed(1)} L ${p2[0].toFixed(1)} ${p2[1].toFixed(1)} L ${p3[0].toFixed(1)} ${p3[1].toFixed(1)} `;
     }
-    g.appendChild(svgEl('path', { d: d + 'Z', stroke: 'currentColor', 'stroke-width': '0.95', class: 'plate-spin-gear' }));
-    g.appendChild(svgEl('circle', { cx, cy, r: '112', stroke: 'currentColor', 'stroke-width': '0.7', 'stroke-dasharray': '4 4' }));
-    g.appendChild(svgEl('circle', { cx, cy, r: '56', stroke: 'currentColor', 'stroke-width': '0.85' }));
+    const gearPath = svgEl('path', { d: gd + 'Z', stroke: 'currentColor', 'stroke-width': '0.9', class: 'plate-spin-gear', opacity: '0' });
+    g.appendChild(gearPath);
+    aux.push(gearPath);
 
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      g.appendChild(svgEl('line', {
-        x1: (cx + Math.cos(a) * 56).toFixed(1),
-        y1: (cy + Math.sin(a) * 56).toFixed(1),
-        x2: (cx + Math.cos(a) * 150).toFixed(1),
-        y2: (cy + Math.sin(a) * 150).toFixed(1),
-        stroke: 'currentColor',
-        'stroke-width': '0.6',
-        opacity: '0.55',
-      }));
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const spoke = svgEl('line', {
+        x1: (cx + Math.cos(a) * 44).toFixed(1), y1: (cy + Math.sin(a) * 44).toFixed(1),
+        x2: (cx + Math.cos(a) * 560).toFixed(1), y2: (cy + Math.sin(a) * 560).toFixed(1),
+        stroke: 'currentColor', 'stroke-width': '0.45', 'stroke-dasharray': '2 6', opacity: '0',
+      });
+      g.appendChild(spoke);
+      aux.push(spoke);
     }
 
+    // Sweeping growing hypotrochoid/epicycloid rosette expanding well outside the plate
     let epi = '';
-    for (let i = 0; i <= 180; i++) {
-      const t = (i / 180) * Math.PI * 2;
-      const x = cx + 68 * Math.cos(t) + 28 * Math.cos(5 * t);
-      const y = cy + 68 * Math.sin(t) + 28 * Math.sin(5 * t);
+    const steps = 640;
+    const turns = 7;
+    for (let i = 0; i <= steps; i++) {
+      const t = (i / steps) * Math.PI * 2 * turns;
+      const grow = 0.25 + (i / steps) * 1.45;
+      const x = cx + grow * (170 * Math.cos(t) + 115 * Math.cos((7 / 5) * t));
+      const y = cy + grow * (170 * Math.sin(t) - 115 * Math.sin((7 / 5) * t));
       epi += (i === 0 ? 'M ' : 'L ') + `${x.toFixed(1)} ${y.toFixed(1)} `;
     }
-    g.appendChild(svgEl('path', { d: epi + 'Z', stroke: 'currentColor', 'stroke-width': '0.75', opacity: '0.6' }));
+    const path = svgEl('path', { d: epi, stroke: 'currentColor', 'stroke-width': '1.05', 'stroke-linecap': 'round', opacity: '0.84' });
+    g.appendChild(path);
+
+    const totalLen = path.getTotalLength();
+    path.style.strokeDasharray = `${totalLen}`;
+    path.style.strokeDashoffset = `${totalLen}`;
+
+    plates[1] = {
+      container: g,
+      primaryPath: path,
+      totalLen,
+      auxEls: aux,
+      drawDur: 13.0,
+      mapProgress: (t) => t,
+    };
   }
 
+  // PLATE 03: Sequential Galois Field GF(2^4) Web & Expansion Lattice
   function buildGaloisPlate() {
     const g = document.getElementById('galois-group');
-    if (!g || g.childElementCount > 0) return;
-    const cx = 320, cy = 300, nodes = [];
-    for (let i = 0; i < 16; i++) {
-      const ring = i < 8 ? 185 : 108;
-      const angle = ((i % 8) / 8) * Math.PI * 2 + (i >= 8 ? Math.PI / 8 : 0);
-      nodes.push({ x: cx + Math.cos(angle) * ring, y: cy + Math.sin(angle) * ring });
+    if (!g) return;
+    g.innerHTML = '';
+
+    const cx = 320, cy = 300, nodes = [], aux = [];
+    const rings = [96, 185, 340, 560];
+    for (let rIdx = 0; rIdx < rings.length; rIdx++) {
+      const r = rings[rIdx];
+      for (let i = 0; i < 8; i++) {
+        const angle = (i / 8) * Math.PI * 2 + (rIdx % 2 === 1 ? Math.PI / 8 : 0);
+        nodes.push({ x: cx + Math.cos(angle) * r, y: cy + Math.sin(angle) * r });
+      }
     }
+
+    // Build one continuous Eulerian/Hamiltonian-style lattice path across all field edges
+    let d = '';
+    const order = [];
     for (let i = 0; i < nodes.length; i++) {
-      [(i + 1) % 16, (i ^ 5) % 16, (i + 7) % 16].forEach((j) => {
-        if (i < j) {
-          g.appendChild(svgEl('line', {
-            x1: nodes[i].x.toFixed(1), y1: nodes[i].y.toFixed(1),
-            x2: nodes[j].x.toFixed(1), y2: nodes[j].y.toFixed(1),
-            stroke: 'currentColor', 'stroke-width': '0.55', opacity: '0.35',
-          }));
-        }
+      const targets = [(i + 1) % nodes.length, (i ^ 5) % nodes.length, (i + 9) % nodes.length];
+      targets.forEach((j) => {
+        order.push(nodes[i], nodes[j]);
       });
     }
-    nodes.forEach((n) => {
-      g.appendChild(svgEl('circle', { cx: n.x.toFixed(1), cy: n.y.toFixed(1), r: '3.2', fill: 'currentColor', opacity: '0.85' }));
-      g.appendChild(svgEl('circle', { cx: n.x.toFixed(1), cy: n.y.toFixed(1), r: '7.5', stroke: 'currentColor', 'stroke-width': '0.5', opacity: '0.35' }));
+    order.forEach((pt, idx) => {
+      d += (idx === 0 ? 'M ' : 'L ') + `${pt.x.toFixed(1)} ${pt.y.toFixed(1)} `;
     });
+
+    nodes.forEach((n) => {
+      const ring = svgEl('circle', {
+        cx: n.x.toFixed(1), cy: n.y.toFixed(1), r: '5.5',
+        stroke: 'currentColor', 'stroke-width': '0.6', opacity: '0',
+      });
+      g.appendChild(ring);
+      aux.push(ring);
+    });
+
+    const path = svgEl('path', { d, stroke: 'currentColor', 'stroke-width': '0.72', 'stroke-linejoin': 'round', opacity: '0.62' });
+    g.appendChild(path);
+
+    const totalLen = path.getTotalLength();
+    path.style.strokeDasharray = `${totalLen}`;
+    path.style.strokeDashoffset = `${totalLen}`;
+
+    plates[2] = {
+      container: g,
+      primaryPath: path,
+      totalLen,
+      auxEls: aux,
+      drawDur: 13.5,
+      mapProgress: (t) => t,
+    };
   }
 
+  // PLATE 04: Harmonic Lissajous Attractor (shifts phase each generation)
+  let harmonicGen = 0;
   function buildOrbitalPlate() {
     const g = document.getElementById('orbital-group');
-    if (!g || g.childElementCount > 0) return;
-    const cx = 320, cy = 300;
-    [35, 70, 115, 165].forEach((r, idx) => {
-      g.appendChild(svgEl('ellipse', {
-        cx, cy, rx: r, ry: (r * 0.42).toFixed(1),
-        stroke: 'currentColor', 'stroke-width': '0.75',
-        transform: `rotate(${idx * 32 - 24} ${cx} ${cy})`,
-        opacity: '0.55',
-      }));
+    if (!g) return;
+    g.innerHTML = '';
+
+    const cx = 320, cy = 300, aux = [];
+    [90, 180, 310, 480].forEach((r, idx) => {
+      const ell = svgEl('ellipse', {
+        cx, cy, rx: r, ry: (r * 0.44).toFixed(1),
+        stroke: 'currentColor', 'stroke-width': '0.55',
+        transform: `rotate(${idx * 28 - 22} ${cx} ${cy})`,
+        opacity: '0',
+      });
+      g.appendChild(ell);
+      aux.push(ell);
     });
-    g.appendChild(svgEl('circle', { cx, cy, r: '4', fill: 'currentColor' }));
-    g.appendChild(svgEl('line', { x1: cx - 190, y1: cy, x2: cx + 190, y2: cy, stroke: 'currentColor', 'stroke-width': '0.5', 'stroke-dasharray': '2 4', opacity: '0.4' }));
-    g.appendChild(svgEl('line', { x1: cx, y1: cy - 190, x2: cx, y2: cy + 190, stroke: 'currentColor', 'stroke-width': '0.5', 'stroke-dasharray': '2 4', opacity: '0.4' }));
+
+    const delta = 0.45 + harmonicGen * 0.35;
+    let d = '';
+    const steps = 720;
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const t = u * Math.PI * 2 * 4;
+      const amp = 45 + u * 440;
+      const x = cx + amp * Math.sin(3 * t + delta);
+      const y = cy + amp * 0.72 * Math.sin(4 * t);
+      d += (i === 0 ? 'M ' : 'L ') + `${x.toFixed(1)} ${y.toFixed(1)} `;
+    }
+
+    const path = svgEl('path', { d, stroke: 'currentColor', 'stroke-width': '1.0', 'stroke-linecap': 'round', opacity: '0.82' });
+    g.appendChild(path);
+
+    const totalLen = path.getTotalLength();
+    path.style.strokeDasharray = `${totalLen}`;
+    path.style.strokeDashoffset = `${totalLen}`;
+
+    plates[3] = {
+      container: g,
+      primaryPath: path,
+      totalLen,
+      auxEls: aux,
+      drawDur: 13.5,
+      mapProgress: (t) => t,
+      onLoopRestart: () => {
+        harmonicGen++;
+        buildOrbitalPlate();
+      },
+    };
   }
 
-  buildInfiniteSpiralPlate();
+  buildSpiralPlate();
   buildGearPlate();
   buildGaloisPlate();
   buildOrbitalPlate();
@@ -478,15 +546,15 @@
 
   let activeMode = defaultMode;
   const plateCaptionEl = document.getElementById('plate-caption');
+  let plateClock = 0;
 
-  let spiralClock = 0; // tracks draw cycle in seconds
-  function resetSpiralDraw() {
-    spiralClock = 0;
+  function resetPlateDraw() {
+    plateClock = 0;
   }
 
   function setPlateMode(mode) {
     activeMode = ((mode % 4) + 4) % 4;
-    if (activeMode === 0) resetSpiralDraw();
+    resetPlateDraw();
     if (plateWrap) {
       plateWrap.setAttribute('data-mode', String(activeMode));
       plateWrap.classList.remove('plate-pulse');
@@ -506,11 +574,10 @@
     plateWrap.addEventListener('click', () => setPlateMode(activeMode + 1));
   }
 
-  // --- 4. Progressive Full-Page Spiral Loop + Plate Parallax & Edge Telemetry ---
-  const spiralZoomGroup = document.getElementById('spiral-zoom-group');
-  const spiralNib = document.getElementById('spiral-nib');
-  const spiralNibDot = document.getElementById('spiral-nib-dot');
-  const spiralNibRing = document.getElementById('spiral-nib-ring');
+  // --- 4. Unified Progressive Animation Loop + Plate Parallax & Edge Telemetry ---
+  const plateNib = document.getElementById('plate-nib');
+  const plateNibDot = document.getElementById('plate-nib-dot');
+  const plateNibRing = document.getElementById('plate-nib-ring');
   const coordEl = document.getElementById('telemetry-coords');
   const angleEl = document.getElementById('telemetry-angle');
   const vectorLine = document.getElementById('vector-line');
@@ -518,12 +585,8 @@
 
   let kineticPaused = false;
   let lastTimestamp = performance.now();
-
-  const DRAW_DUR = 13.5;  // seconds to grow from center across the whole page
-  const HOLD_DUR = 1.2;   // pause briefly at full sweep
-  const FADE_DUR = 1.4;   // fade smoothly before restarting from center
-  const TOTAL_CYCLE = DRAW_DUR + HOLD_DUR + FADE_DUR;
-  const EXP_DENOM = Math.pow(PHI, K_COUNT) - 1;
+  const HOLD_DUR = 1.2;
+  const FADE_DUR = 1.4;
 
   if (plateSvg && !prefersReducedMotion) {
     let targetX = 0, targetY = 0, currentX = 0, currentY = 0, scrollRot = 0;
@@ -542,16 +605,13 @@
 
       if (plateWrap) {
         const rect = plateWrap.getBoundingClientRect();
-        const originX = 320;
-        const originY = 300;
+        const originX = 320, originY = 300;
         const cx = rect.left + (originX / 600) * rect.width;
         const cy = rect.top + (originY / 600) * rect.height;
         const rad = Math.atan2(e.clientY - cy, e.clientX - cx);
         const deg = ((rad * 180) / Math.PI + 360) % 360;
 
-        if (angleEl) {
-          angleEl.textContent = `θ:${deg.toFixed(1).padStart(5, '0')}°`;
-        }
+        if (angleEl) angleEl.textContent = `θ:${deg.toFixed(1).padStart(5, '0')}°`;
 
         if (vectorLine && vectorTip) {
           const tipX = originX + Math.cos(rad) * 200;
@@ -574,43 +634,47 @@
       const dt = Math.min((now - lastTimestamp) / 1000, 0.1);
       lastTimestamp = now;
 
-      if (spiralPathEl && spiralTotalLen > 0 && activeMode === 0 && !kineticPaused) {
-        spiralClock = (spiralClock + dt) % TOTAL_CYCLE;
+      const activePlate = plates[activeMode];
+      if (activePlate && activePlate.totalLen > 0 && !kineticPaused) {
+        const totalCycle = activePlate.drawDur + HOLD_DUR + FADE_DUR;
+        const prevClock = plateClock;
+        plateClock = (plateClock + dt) % totalCycle;
 
-        if (spiralClock <= DRAW_DUR) {
-          const tNorm = spiralClock / DRAW_DUR;
-          // Exponential arc-length progression gives constant angular velocity across turns
-          const frac = (Math.pow(PHI, K_COUNT * tNorm) - 1) / EXP_DENOM;
-          const drawn = Math.min(spiralTotalLen, frac * spiralTotalLen);
+        if (plateClock < prevClock && activePlate.onLoopRestart) {
+          activePlate.onLoopRestart();
+        }
 
-          spiralZoomGroup.style.opacity = '1';
-          spiralPathEl.style.strokeDashoffset = `${(spiralTotalLen - drawn).toFixed(2)}`;
+        const p = plates[activeMode];
+        if (plateClock <= p.drawDur) {
+          const tNorm = plateClock / p.drawDur;
+          const frac = Math.min(1, Math.max(0, p.mapProgress(tNorm)));
+          const drawn = frac * p.totalLen;
 
-          // Reveal each golden rectangle box right as the spiral tip reaches that turn
-          const currentTurn = tNorm * K_COUNT;
-          for (let i = 0; i < spiralBoxes.length; i++) {
-            const alpha = Math.max(0, Math.min(1, (currentTurn - i) * 1.4));
-            spiralBoxes[i].setAttribute('opacity', alpha.toFixed(3));
+          p.container.style.opacity = '1';
+          p.primaryPath.style.strokeDashoffset = `${(p.totalLen - drawn).toFixed(2)}`;
+
+          const auxCount = p.auxEls.length;
+          for (let i = 0; i < auxCount; i++) {
+            const alpha = Math.max(0, Math.min(1, (tNorm * auxCount - i) * 1.3));
+            p.auxEls[i].setAttribute('opacity', (alpha * 0.55).toFixed(3));
           }
 
-          // Track the growing tip with the drafting nib
-          if (spiralNib && spiralNibDot && spiralNibRing) {
-            const pt = spiralPathEl.getPointAtLength(drawn);
-            spiralNib.style.opacity = '0.9';
-            spiralNibDot.setAttribute('cx', pt.x.toFixed(2));
-            spiralNibDot.setAttribute('cy', pt.y.toFixed(2));
-            spiralNibRing.setAttribute('cx', pt.x.toFixed(2));
-            spiralNibRing.setAttribute('cy', pt.y.toFixed(2));
+          if (plateNib && plateNibDot && plateNibRing) {
+            const pt = p.primaryPath.getPointAtLength(drawn);
+            plateNib.style.opacity = '0.9';
+            plateNibDot.setAttribute('cx', pt.x.toFixed(2));
+            plateNibDot.setAttribute('cy', pt.y.toFixed(2));
+            plateNibRing.setAttribute('cx', pt.x.toFixed(2));
+            plateNibRing.setAttribute('cy', pt.y.toFixed(2));
           }
-        } else if (spiralClock <= DRAW_DUR + HOLD_DUR) {
-          spiralPathEl.style.strokeDashoffset = '0';
-          spiralZoomGroup.style.opacity = '1';
-          if (spiralNib) spiralNib.style.opacity = '0';
+        } else if (plateClock <= p.drawDur + HOLD_DUR) {
+          p.primaryPath.style.strokeDashoffset = '0';
+          p.container.style.opacity = '1';
+          if (plateNib) plateNib.style.opacity = '0';
         } else {
-          const fadeT = (spiralClock - DRAW_DUR - HOLD_DUR) / FADE_DUR;
-          const fadeAlpha = Math.max(0, 1 - fadeT);
-          spiralZoomGroup.style.opacity = fadeAlpha.toFixed(3);
-          if (spiralNib) spiralNib.style.opacity = '0';
+          const fadeT = (plateClock - p.drawDur - HOLD_DUR) / FADE_DUR;
+          p.container.style.opacity = Math.max(0, 1 - fadeT).toFixed(3);
+          if (plateNib) plateNib.style.opacity = '0';
         }
       }
 
@@ -620,10 +684,12 @@
       requestAnimationFrame(animateLoop);
     }
     requestAnimationFrame(animateLoop);
-  } else if (spiralPathEl) {
-    spiralPathEl.style.strokeDashoffset = '0';
-    spiralBoxes.forEach((b) => b.setAttribute('opacity', '1'));
-    if (spiralNib) spiralNib.style.opacity = '0';
+  } else {
+    plates.forEach((p) => {
+      if (!p) return;
+      p.primaryPath.style.strokeDashoffset = '0';
+      p.auxEls.forEach((el) => el.setAttribute('opacity', '0.55'));
+    });
   }
 
   // --- 5. Command Palette (⌘K / Ctrl+K / /) ---
@@ -661,24 +727,11 @@
       },
     },
     { label: 'plate --spiral',     hint: 'Plate 01', action: () => setPlateMode(0) },
-    { label: 'plate --escapement', hint: 'Plate 02', action: () => setPlateMode(1) },
+    { label: 'plate --epicycloid', hint: 'Plate 02', action: () => setPlateMode(1) },
     { label: 'plate --galois',     hint: 'Plate 03', action: () => setPlateMode(2) },
-    { label: 'plate --orbital',    hint: 'Plate 04', action: () => setPlateMode(3) },
-    {
-      label: 'spiral --redraw',
-      hint: 'restart growth from core',
-      action: () => {
-        setPlateMode(0);
-        resetSpiralDraw();
-      },
-    },
-    {
-      label: 'plate --freeze',
-      hint: 'pause / resume loop',
-      action: () => {
-        kineticPaused = !kineticPaused;
-      },
-    },
+    { label: 'plate --harmonic',   hint: 'Plate 04', action: () => setPlateMode(3) },
+    { label: 'plate --redraw',     hint: 'restart active draw', action: () => resetPlateDraw() },
+    { label: 'plate --freeze',     hint: 'pause / resume loop', action: () => { kineticPaused = !kineticPaused; } },
   ];
 
   const cmdInput = document.getElementById('cmd-input');

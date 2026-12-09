@@ -7,10 +7,10 @@ const NAV_LINKS = [
   { href: 'index.html',    label: 'home'     },
   { href: 'whoami.html',   label: 'whoami'   },
   { href: 'projects.html', label: 'projects' },
-  { href: 'blogs.html',    label: 'blog'     },
+  { href: 'blogs.html',    label: 'blogs'     },
   { href: 'contact.html',  label: 'contact'  },
   { href: 'socials.html',  label: 'socials'  },
-  { href: 'donate.html',   label: 'donate'   },
+  { href: 'support.html',   label: 'support'   },
 ];
 
 (function () {
