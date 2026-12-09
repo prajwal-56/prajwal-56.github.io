@@ -1,4 +1,4 @@
- <h1 style="color:#0081d1;"> letmein.py </h1>
+ <h2 style="color:#0081d1;"> letmein.py </h2>
 
 > <span style="color:red; font-weight:bold; "> DISCALIMER </span><br>
 > This blog explores how I kinda built a exploit - bypassing a network's captive portal and connecting to it. 
