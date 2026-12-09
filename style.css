@@ -1768,3 +1768,21 @@ footer a:hover {
   background-color: var(--bg);
   transform: rotate(45deg);
 }
+
+/* --- Markdown ==highlight== (<mark>) --- */
+mark,
+.blog-content mark {
+  background-color: var(--text-bright);
+  color: var(--bg);
+  font-weight: 500;
+  padding: 0.06em 0.32em;
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+mark a,
+.blog-content mark a {
+  color: inherit;
+  text-decoration: underline;
+}
