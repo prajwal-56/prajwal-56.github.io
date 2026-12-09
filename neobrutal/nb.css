@@ -414,7 +414,7 @@ p { max-width: 65ch; }
 .mb-md        { margin-bottom: 1rem; }
 .mb-lg        { margin-bottom: 2rem; }
 .fw-bold      { font-weight: 800; }
-.text-mono    { font-family: var(--font-mono); }
+
 .text-sm      { font-size: 0.85rem; }
 .text-muted   { opacity: 0.55; }
 .uppercase    { text-transform: uppercase; }

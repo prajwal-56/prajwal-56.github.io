@@ -1786,3 +1786,20 @@ mark a,
   color: inherit;
   text-decoration: underline;
 }
+
+/* Neobrutal stuffs */
+
+.nb-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  border: 2px solid var(--black);
+  box-shadow: 2px 2px 0 var(--black);
+  padding: 0.2em 0.65em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  background: var(#3d3d3d);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
