@@ -542,7 +542,7 @@
   let defaultMode = 0;
   if (page.includes('projects')) defaultMode = 1;
   else if (page.includes('whoami') || page.includes('blog')) defaultMode = 2;
-  else if (page.includes('contact') || page.includes('socials') || page.includes('donate') || page.includes('404')) defaultMode = 3;
+  else if (page.includes('contact') || page.includes('socials') || page.includes('support') || page.includes('donate') || page.includes('404')) defaultMode = 3;
 
   let activeMode = defaultMode;
   const plateCaptionEl = document.getElementById('plate-caption');
@@ -717,7 +717,7 @@
     { label: 'cat ./blog',         hint: 'blogs.html',    action: () => (location.href = 'blogs.html') },
     { label: 'ping contact',       hint: 'contact.html',  action: () => (location.href = 'contact.html') },
     { label: 'links --socials',    hint: 'socials.html',  action: () => (location.href = 'socials.html') },
-    { label: 'support --donate',   hint: 'donate.html',   action: () => (location.href = 'donate.html') },
+    { label: 'support',            hint: 'support.html',  action: () => (location.href = 'support.html') },
     {
       label: 'theme --toggle',
       hint: 'dark / light',
