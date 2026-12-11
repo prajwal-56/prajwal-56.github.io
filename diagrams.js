@@ -70,7 +70,7 @@
   hudBottomRight.type = 'button';
   hudBottomRight.className = 'corner-hud corner-br cmd-trigger';
   hudBottomRight.title = 'Open command palette (Ctrl+K or /)';
-  hudBottomRight.innerHTML = `<span>⌘K</span>`;
+  hudBottomRight.innerHTML = `<span>${isTouch ? 'MENU' : '⌘K'}</span>`;
   document.body.appendChild(hudBottomRight);
 
   const startTime = Date.now();
@@ -765,7 +765,9 @@
     cmdInput.value = '';
     selectedIdx = 0;
     renderCommands();
-    setTimeout(() => cmdInput.focus(), 10);
+    if (!isTouch) {
+      setTimeout(() => cmdInput.focus(), 10);
+    }
   }
 
   function closePalette() {
