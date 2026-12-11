@@ -35,22 +35,29 @@
       <section class="bio">
 
         <p class="fade-in" style="--delay: 0.2s">
-            A 20yo <span data-scramble-phrases="CS Undergrad|Programmer|Coder|Builder|Maker|Skeptic|" data-scramble-interval="3600"> Engineer </span>
+            A <span id="realtime-age" class="realtime-age" title="Born May 6, 2006 12:36 IST">20.0000000000</span> yo <span data-scramble-phrases="CS Undergrad|Programmer|Coder|Builder|Maker|Skeptic|" data-scramble-interval="3600"> Engineer </span>
             and I like <span data-scramble-phrases="Building Tools and software|Programming|Coding|Building things|Making things|Science, Math and alot of other things|" data-scramble-interval="3600"> Building Tools and software </span>
         </p>
 
-        <h2> What I do </h2>
-            I spent most of my time doing random things on <span class="highlight"> <a href="mycomputer.html"> My computer </a></span> - writing code that does something (or not), building random things, maybe doomscrolling and sometimes Cyber security related things. <br>
-            I make software to make my day easier, websites, write python scripts to automate boring things and get this done faster.  
-            In order to keep my brain stimulated - I constantly explore and learn and do random things on my computer that I find cool. <br>
-            If my hands aren't on keyboard - I'm probably reading something or bing watching movies
+        <h2> What Am I</h2>
+       - I go by the Government name <span class="highlight"> Prajwal Praveen</span> , <br>
+        - on the internet - <span class="highlight"> Prawmathean</span> Or Simply P. <br>
+        - <span class="highlight1">Currently I'm a CS undergrad and a freelancer developer.</span> Plus, I do security research on the side.
+        
+        <br> <hr> <br>
 
+        <h2> What I do </h2>
+        I spent most of my time doing random things on <span class="highlight"> <a href="mycomputer.html"> My computer </a></span> - writing <span class="highlight1"> code </span> that does something <i>(or not)</i>, building random things, maybe doomscrolling and sometimes Cyber security related stuffs. <br>
+        I <span class=""highlight1> write softwares, <i>(python)</i> scripts </span> to make my day easier - to automate boring things and get this done faster and sometimes websites too.<br>
+        In order to keep my brain stimulated - I constantly explore and learn and do random things on my computer that I find cool. <br>
+        If my hands aren't on keyboard - I'm probably reading something or watching movies
+        
         <br> <br> <hr>
         <br> 
-        <h2> What Am I</h2>
-        I go by the Government name <span class="highlight"> Prajwal Praveen</span> , <br>
-        on the internet - <span class="highlight"> Prawmathean</span> Or Simply P. <br>
-        Currently I'm a Computer Science Engineering undergrad. and also a lot of other things.
+
+        <h2> Work </h2>
+        <span class="highlight1"> Do you have a project that I can work on? </span> <br> 
+        I'd love to work on it.  <span class="highlight"> <a href="contact.html"> Contact me</a> </span>
 
       </section>
     </main>
@@ -63,5 +70,35 @@
   <script src="footer.js"></script>
   <script src="scramble.js"></script>
   <script src="diagrams.js"></script>
+  <script>
+    (function () {
+      const ageEl = document.getElementById('realtime-age');
+      if (!ageEl) return;
+
+      const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+      function updateAge() {
+        const now = Date.now();
+        const istYear = new Date(now + IST_OFFSET_MS).getUTCFullYear();
+        let lastBday = Date.parse(`${istYear}-05-06T12:36:00+05:30`);
+        let nextBday;
+        let years = istYear - 2006;
+
+        if (now < lastBday) {
+          years -= 1;
+          nextBday = lastBday;
+          lastBday = Date.parse(`${istYear - 1}-05-06T12:36:00+05:30`);
+        } else {
+          nextBday = Date.parse(`${istYear + 1}-05-06T12:36:00+05:30`);
+        }
+
+        const exactAge = years + (now - lastBday) / (nextBday - lastBday);
+        ageEl.textContent = exactAge.toFixed(10);
+        requestAnimationFrame(updateAge);
+      }
+
+      requestAnimationFrame(updateAge);
+    })();
+  </script>
 </body>
 </html>

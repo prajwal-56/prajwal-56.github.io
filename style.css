@@ -1959,3 +1959,12 @@ mark a,
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+
+/* --- Real-time Age Counter (whoami.html) --- */
+.realtime-age {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-bright);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
