@@ -24,6 +24,20 @@
   color: var(--bg);
   background-color: var(--accent);
 }
+
+.highlight1 {
+  color: #eae8e3;
+  background-color: #000000;
+  font-weight: 700;
+  padding: 0.04em 0.28em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.highlight1::selection {
+  color: #000000;
+  background-color: #eae8e3;
+}
 /* --- tokens --- */
 
 :root {
